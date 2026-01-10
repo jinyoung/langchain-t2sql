@@ -23,6 +23,7 @@ class Settings(BaseSettings):
     target_db_name: str = ""
     target_db_user: str = ""
     target_db_password: str = ""
+    target_db_schemas: str = "public,dw"  # Comma-separated list of schemas to access
     
     # Server
     host: str = "0.0.0.0"

@@ -15,6 +15,14 @@ _db_pool = None
 _openai_client = None
 
 
+async def _init_db_connection(conn):
+    """Initialize each database connection with proper search_path."""
+    # Set search_path to include all configured schemas
+    schemas = settings.target_db_schemas.split(',')
+    schemas_str = ', '.join(s.strip() for s in schemas)
+    await conn.execute(f"SET search_path TO {schemas_str}")
+
+
 async def init_connections():
     """Initialize database connections."""
     global _neo4j_driver, _db_pool, _openai_client
@@ -25,7 +33,7 @@ async def init_connections():
         auth=(settings.neo4j_user, settings.neo4j_password),
     )
     
-    # PostgreSQL (Target DB)
+    # PostgreSQL (Target DB) with search_path initialization
     _db_pool = await asyncpg.create_pool(
         host=settings.target_db_host,
         port=settings.target_db_port,
@@ -34,10 +42,13 @@ async def init_connections():
         password=settings.target_db_password,
         min_size=2,
         max_size=10,
+        init=_init_db_connection,  # Initialize each connection with search_path
     )
     
     # OpenAI
     _openai_client = AsyncOpenAI(api_key=settings.openai_api_key)
+    
+    print(f"📦 Database connected with schemas: {settings.target_db_schemas}")
 
 
 async def close_connections():
