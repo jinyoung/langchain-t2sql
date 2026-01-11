@@ -204,3 +204,5 @@ class QueryComplexityAnalyzer:
 # Global instance
 query_analyzer = QueryComplexityAnalyzer()
 
+
+
